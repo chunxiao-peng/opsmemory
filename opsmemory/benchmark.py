@@ -58,7 +58,7 @@ def run_benchmark(retriever=None) -> dict:
              / max(1, retr_sum["total_context_tokens_est"]))
     return {
         "backend": retriever.name,
-        "meko_measured": retriever.name == "meko-cloud-mcp",
+        "meko_measured": retriever.name.startswith("meko"),
         "tasks": len(TASKS),
         "runs_per_task_per_path": RUNS_PER_TASK,
         "price_per_1k_tokens_usd_assumption": price,
@@ -71,8 +71,8 @@ def run_benchmark(retriever=None) -> dict:
             "Token counts are chars/4 estimates of assembled prompt context.",
             "Quality = share of expected rules present in context.",
             "Fallback backend results are not Meko measurements."
-            if retriever.name != "meko-cloud-mcp" else
-            "Retrieval path measured against Meko Cloud MCP.",
+            if not retriever.name.startswith("meko") else
+            f"Retrieval path measured against {retriever.name}.",
         ],
     }
 
@@ -83,7 +83,8 @@ def to_markdown(report: dict) -> str:
         "# OpsMemory benchmark results",
         "",
         f"- Backend: **{report['backend']}**"
-        + ("" if report["meko_measured"]
+        + ("  (measured against a real Meko MCP server)"
+           if report["meko_measured"]
            else "  (local fallback — NOT a Meko measurement)"),
         f"- Tasks: {report['tasks']}, runs per task per path: "
         f"{report['runs_per_task_per_path']}",

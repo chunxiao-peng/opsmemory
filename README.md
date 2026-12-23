@@ -70,6 +70,23 @@ not Meko measurements and must not be presented as such.
    (an agent cannot cite a rule it never saw).
 5. Latency = measured wall time of context assembly plus retrieval.
 
+## Measured result (real Meko, 2026-12-23)
+
+Run against the open-source local Meko server (v1.20261215.0) with the 24
+synthetic rules seeded into an `opsmemory` datapack via `memory_add`, then
+retrieved with `context_search` (full report in `results-meko-local/`):
+
+- Baseline: 182,420 context tokens (est), quality 1.0
+- Meko retrieval: 30,590 context tokens (est), quality 1.0
+- **Token reduction: 5.96x at equal quality**; mean retrieval latency
+  ~132 ms (local server, includes network round trip)
+- Shared-memory demo: Ads Agent decision recalled correctly by the
+  Campaign Agent in a fresh session
+
+Meko Cloud account is registered; its default datapack provisioning was
+still pending when this was measured, so the local server numbers above
+are the current real-Meko measurement and are labelled `meko-local-mcp`.
+
 ## Limitations
 
 - Agents are thin by design: this measures context cost and rule recall,
@@ -77,5 +94,5 @@ not Meko measurements and must not be presented as such.
   behind each agent and score final answers.
 - Token counts are chars/4 estimates, not a specific tokenizer's output.
 - Cost is an assumption-priced estimate on context tokens only.
-- Until a Meko account key is configured and the datapack is seeded with
-  the synthetic rules, retrieval numbers come from the local fallback.
+- Cloud numbers will replace the local-server numbers once the Meko Cloud
+  datapack finishes provisioning; both are labelled by backend.

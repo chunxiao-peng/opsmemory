@@ -57,15 +57,19 @@ class TestMekoAdapter(unittest.TestCase):
         seen = {}
 
         def fake_rpc(method, params):
-            seen[method] = params
+            seen.setdefault(method, []).append(params)
+            if params.get("name") == "conversation_create":
+                return {"content": [{"type": "text",
+                                      "text": '{"id": "conv-1"}'}]}
             return {"content": [{"type": "text", "text": "hit one"}]}
 
         client._rpc = fake_rpc
         out = client.call_tool("context_search", {"query": "lock"})
         self.assertEqual(out, "hit one")
-        args = seen["tools/call"]["arguments"]
+        args = seen["tools/call"][-1]["arguments"]
         self.assertEqual(args["datapack_id"], "dp-1")
-        self.assertEqual(seen["tools/call"]["name"], "context_search")
+        self.assertEqual(args["conversation_id"], "conv-1")
+        self.assertEqual(seen["tools/call"][-1]["name"], "context_search")
 
 
 class TestMekoQualityScoring(unittest.TestCase):

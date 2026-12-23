@@ -1,0 +1,154 @@
+{
+  "backend": "meko-local-mcp",
+  "meko_measured": true,
+  "tasks": 10,
+  "runs_per_task_per_path": 10,
+  "price_per_1k_tokens_usd_assumption": 0.003,
+  "baseline": {
+    "runs": 100,
+    "total_context_tokens_est": 182420,
+    "mean_context_tokens_est": 1824.2,
+    "mean_latency_ms": 0.012,
+    "mean_quality_rule_hit": 1.0,
+    "est_cost_usd": 0.54726
+  },
+  "retrieval": {
+    "runs": 100,
+    "total_context_tokens_est": 30590,
+    "mean_context_tokens_est": 305.9,
+    "mean_latency_ms": 131.891,
+    "mean_quality_rule_hit": 1.0,
+    "est_cost_usd": 0.09177
+  },
+  "token_reduction_factor": 5.96,
+  "per_task": [
+    {
+      "task": "t01",
+      "agent": "listing",
+      "baseline_tokens_est": 1824,
+      "retrieval_tokens_est": 317,
+      "baseline_quality": 1.0,
+      "retrieval_quality": 1.0,
+      "retrieved_doc_ids": [
+        "rule-cross-site-lock"
+      ]
+    },
+    {
+      "task": "t02",
+      "agent": "listing",
+      "baseline_tokens_est": 1828,
+      "retrieval_tokens_est": 315,
+      "baseline_quality": 1.0,
+      "retrieval_quality": 1.0,
+      "retrieved_doc_ids": [
+        "rule-net-price"
+      ]
+    },
+    {
+      "task": "t03",
+      "agent": "ads",
+      "baseline_tokens_est": 1824,
+      "retrieval_tokens_est": 300,
+      "baseline_quality": 1.0,
+      "retrieval_quality": 1.0,
+      "retrieved_doc_ids": [
+        "rule-ads-stop-loss"
+      ]
+    },
+    {
+      "task": "t04",
+      "agent": "campaign",
+      "baseline_tokens_est": 1830,
+      "retrieval_tokens_est": 339,
+      "baseline_quality": 1.0,
+      "retrieval_quality": 1.0,
+      "retrieved_doc_ids": [
+        "rule-campaign-discount-base"
+      ]
+    },
+    {
+      "task": "t05",
+      "agent": "campaign",
+      "baseline_tokens_est": 1827,
+      "retrieval_tokens_est": 311,
+      "baseline_quality": 1.0,
+      "retrieval_quality": 1.0,
+      "retrieved_doc_ids": [
+        "rule-inventory-shared-pool"
+      ]
+    },
+    {
+      "task": "t06",
+      "agent": "ads",
+      "baseline_tokens_est": 1818,
+      "retrieval_tokens_est": 310,
+      "baseline_quality": 1.0,
+      "retrieval_quality": 1.0,
+      "retrieved_doc_ids": [
+        "rule-returns-cost"
+      ]
+    },
+    {
+      "task": "t07",
+      "agent": "listing",
+      "baseline_tokens_est": 1822,
+      "retrieval_tokens_est": 278,
+      "baseline_quality": 1.0,
+      "retrieval_quality": 1.0,
+      "retrieved_doc_ids": [
+        "rule-listing-images"
+      ]
+    },
+    {
+      "task": "t08",
+      "agent": "listing",
+      "baseline_tokens_est": 1820,
+      "retrieval_tokens_est": 295,
+      "baseline_quality": 1.0,
+      "retrieval_quality": 1.0,
+      "retrieved_doc_ids": [
+        "rule-variant-family"
+      ]
+    },
+    {
+      "task": "t09",
+      "agent": "campaign",
+      "baseline_tokens_est": 1829,
+      "retrieval_tokens_est": 306,
+      "baseline_quality": 1.0,
+      "retrieval_quality": 1.0,
+      "retrieved_doc_ids": [
+        "rule-price-sync"
+      ]
+    },
+    {
+      "task": "t10",
+      "agent": "ads",
+      "baseline_tokens_est": 1820,
+      "retrieval_tokens_est": 288,
+      "baseline_quality": 1.0,
+      "retrieval_quality": 1.0,
+      "retrieved_doc_ids": [
+        "rule-ads-manual-targeting"
+      ]
+    }
+  ],
+  "shared_memory_demo": {
+    "written_by": "Ads Agent",
+    "decision": "Decision by Ads Agent (2026-12-23): clearance series for synthetic SKUs A, B, and C are capped at 8 credits/day total; any series spending 30-40 credits with no orders gets paused and its listing checked before any budget increase.",
+    "asked_by": "Campaign/Inventory Agent (fresh session)",
+    "question": "Campaign Agent, fresh session: the clearance products are enrolled in the January sale. What ad budget cap and pause rule did we agree?",
+    "recalled": true,
+    "hits": [
+      "Ad budget caps\nClearance campaigns run under a fixed daily budget cap across all series. When a series hits its stop-loss spend without orders, pause it and reallocate only after checking the listing; do not raise bids to chase impressions on a broken listing.",
+      "Net price fields\nMarketplace back-office price fields are net of VAT. To sell at a target tax-inclusive price, divide by one plus the local VAT rate before entering the value. After changing a price, verify against the storefront or an actual order total, because list views can lag behind the saved value.",
+      "Decision by Ads Agent (2026-12-23): clearance series for synthetic SKUs A, B, and C are capped at 8 credits/day total; any series spending 30-40 credits with no orders gets paused and its listing checked before any budget increase."
+    ],
+    "backend": "meko-local-mcp"
+  },
+  "notes": [
+    "Token counts are chars/4 estimates of assembled prompt context.",
+    "Quality = share of expected rules present in context.",
+    "Retrieval path measured against meko-local-mcp."
+  ]
+}

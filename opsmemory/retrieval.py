@@ -87,16 +87,16 @@ class LocalRetriever:
 class MekoMCPClient:
     """Minimal MCP streamable-HTTP client for the official Meko tools."""
 
-    name = "meko-cloud-mcp"
-
     def __init__(self, url: str, api_key: str, datapack_id: str | None = None,
-                 timeout: float = 30.0):
+                 timeout: float = 30.0, name: str = "meko-cloud-mcp"):
         self.url = url
         self.api_key = api_key
         self.datapack_id = datapack_id
         self.timeout = timeout
+        self.name = name
         self._id = 0
         self._session_id: str | None = None
+        self._conversation_id: str | None = None
 
     @classmethod
     def from_env(cls) -> "MekoMCPClient | None":
@@ -104,13 +104,15 @@ class MekoMCPClient:
         key = os.environ.get("MEKO_API_KEY")
         if not url or not key:
             return None
-        return cls(url, key, os.environ.get("MEKO_DATAPACK_ID"))
+        return cls(url, key, os.environ.get("MEKO_DATAPACK_ID"),
+                   name=os.environ.get("MEKO_BACKEND_LABEL", "meko-cloud-mcp"))
 
     def _rpc(self, method: str, params: dict) -> dict:
         self._id += 1
-        payload = json.dumps(
-            {"jsonrpc": "2.0", "id": self._id, "method": method, "params": params}
-        ).encode()
+        msg = {"jsonrpc": "2.0", "method": method, "params": params}
+        if not method.startswith("notifications/"):
+            msg["id"] = self._id
+        payload = json.dumps(msg).encode()
         headers = {
             "Content-Type": "application/json",
             "Accept": "application/json, text/event-stream",
@@ -125,6 +127,8 @@ class MekoMCPClient:
             if sid:
                 self._session_id = sid
             body = resp.read().decode()
+            if resp.status == 202 or not body.strip():
+                return {}
         # Streamable HTTP may answer as SSE; take the last data: line.
         if body.lstrip().startswith(("event:", "data:")):
             lines = [ln[5:].strip() for ln in body.splitlines()
@@ -144,20 +148,61 @@ class MekoMCPClient:
         self._rpc("notifications/initialized", {})
         return result
 
-    def call_tool(self, name: str, arguments: dict) -> str:
+    def _ensure_conversation(self) -> str:
+        if not self._conversation_id:
+            text = self.call_tool(
+                "conversation_create",
+                {"title": "OpsMemory benchmark", "agent_id": "opsmemory"},
+                _skip_conversation=True)
+            self._conversation_id = json.loads(text)["id"]
+        return self._conversation_id
+
+    def call_tool(self, name: str, arguments: dict,
+                  _skip_conversation: bool = False) -> str:
         if self.datapack_id and "datapack_id" not in arguments:
             arguments = {**arguments, "datapack_id": self.datapack_id}
+        if not _skip_conversation and "conversation_id" not in arguments:
+            arguments = {**arguments,
+                         "conversation_id": self._ensure_conversation()}
         result = self._rpc("tools/call", {"name": name, "arguments": arguments})
         parts = [c.get("text", "") for c in result.get("content", [])
                  if c.get("type") == "text"]
         return "\n".join(parts)
+
+    @staticmethod
+    def _hit_texts(text: str) -> list[str]:
+        """Extract hit texts from a Meko JSON envelope when present.
+
+        The agent's context should carry the rule text, not ids, hashes,
+        scores, or token-savings metadata, so benchmark context tokens
+        count only what an agent would actually read.
+        """
+        try:
+            payload = json.loads(text)
+        except (ValueError, TypeError):
+            return [c for c in text.split("\n\n") if c.strip()]
+        if isinstance(payload, list):
+            payload = {"results": {"memory": payload}}
+        results = payload.get("results", payload) if isinstance(payload, dict) else {}
+        if isinstance(results, list):
+            results = {"memory": results}
+        texts = []
+        for section in ("memory", "knowledge_base"):
+            for hit in results.get(section, []) or []:
+                if isinstance(hit, dict):
+                    value = hit.get("memory") or hit.get("text") or hit.get("content")
+                    if value:
+                        texts.append(str(value))
+                elif hit:
+                    texts.append(str(hit))
+        return texts or [text]
 
     def search(self, query: str, limit: int = 3) -> list[Doc]:
         """context_search over the datapack; wraps hits as Doc records."""
         text = self.call_tool("context_search",
                               {"query": query, "limit": limit})
         return [Doc(f"meko-hit-{i}", "Meko context_search hit", chunk, ())
-                for i, chunk in enumerate(text.split("\n\n")) if chunk.strip()]
+                for i, chunk in enumerate(self._hit_texts(text)) if chunk.strip()]
 
     def memory_add(self, text: str, agent_id: str) -> None:
         self.call_tool("memory_add", {"text": text, "agent_id": agent_id})
@@ -165,7 +210,7 @@ class MekoMCPClient:
     def memory_search(self, query: str, limit: int = 3) -> list[str]:
         text = self.call_tool("memory_search",
                               {"query": query, "limit": limit})
-        return [ln for ln in text.splitlines() if ln.strip()][:limit]
+        return self._hit_texts(text)[:limit]
 
 
 def get_retriever() -> LocalRetriever | MekoMCPClient:
