@@ -1,0 +1,152 @@
+{
+  "backend": "local-fallback (not Meko)",
+  "meko_measured": false,
+  "tasks": 10,
+  "runs_per_task_per_path": 10,
+  "price_per_1k_tokens_usd_assumption": 0.003,
+  "baseline": {
+    "runs": 100,
+    "total_context_tokens_est": 182420,
+    "mean_context_tokens_est": 1824.2,
+    "mean_latency_ms": 0.011,
+    "mean_quality_rule_hit": 1.0,
+    "est_cost_usd": 0.54726
+  },
+  "retrieval": {
+    "runs": 100,
+    "total_context_tokens_est": 28910,
+    "mean_context_tokens_est": 289.1,
+    "mean_latency_ms": 0.061,
+    "mean_quality_rule_hit": 1.0,
+    "est_cost_usd": 0.08673
+  },
+  "token_reduction_factor": 6.31,
+  "per_task": [
+    {
+      "task": "t01",
+      "agent": "listing",
+      "baseline_tokens_est": 1824,
+      "retrieval_tokens_est": 317,
+      "baseline_quality": 1.0,
+      "retrieval_quality": 1.0,
+      "retrieved_doc_ids": [
+        "rule-cross-site-lock"
+      ]
+    },
+    {
+      "task": "t02",
+      "agent": "listing",
+      "baseline_tokens_est": 1828,
+      "retrieval_tokens_est": 288,
+      "baseline_quality": 1.0,
+      "retrieval_quality": 1.0,
+      "retrieved_doc_ids": [
+        "rule-net-price"
+      ]
+    },
+    {
+      "task": "t03",
+      "agent": "ads",
+      "baseline_tokens_est": 1824,
+      "retrieval_tokens_est": 287,
+      "baseline_quality": 1.0,
+      "retrieval_quality": 1.0,
+      "retrieved_doc_ids": [
+        "rule-ads-stop-loss"
+      ]
+    },
+    {
+      "task": "t04",
+      "agent": "campaign",
+      "baseline_tokens_est": 1830,
+      "retrieval_tokens_est": 297,
+      "baseline_quality": 1.0,
+      "retrieval_quality": 1.0,
+      "retrieved_doc_ids": [
+        "rule-campaign-discount-base"
+      ]
+    },
+    {
+      "task": "t05",
+      "agent": "campaign",
+      "baseline_tokens_est": 1827,
+      "retrieval_tokens_est": 310,
+      "baseline_quality": 1.0,
+      "retrieval_quality": 1.0,
+      "retrieved_doc_ids": [
+        "rule-inventory-shared-pool"
+      ]
+    },
+    {
+      "task": "t06",
+      "agent": "ads",
+      "baseline_tokens_est": 1818,
+      "retrieval_tokens_est": 290,
+      "baseline_quality": 1.0,
+      "retrieval_quality": 1.0,
+      "retrieved_doc_ids": [
+        "rule-returns-cost"
+      ]
+    },
+    {
+      "task": "t07",
+      "agent": "listing",
+      "baseline_tokens_est": 1822,
+      "retrieval_tokens_est": 269,
+      "baseline_quality": 1.0,
+      "retrieval_quality": 1.0,
+      "retrieved_doc_ids": [
+        "rule-listing-images"
+      ]
+    },
+    {
+      "task": "t08",
+      "agent": "listing",
+      "baseline_tokens_est": 1820,
+      "retrieval_tokens_est": 279,
+      "baseline_quality": 1.0,
+      "retrieval_quality": 1.0,
+      "retrieved_doc_ids": [
+        "rule-variant-family"
+      ]
+    },
+    {
+      "task": "t09",
+      "agent": "campaign",
+      "baseline_tokens_est": 1829,
+      "retrieval_tokens_est": 297,
+      "baseline_quality": 1.0,
+      "retrieval_quality": 1.0,
+      "retrieved_doc_ids": [
+        "rule-price-sync"
+      ]
+    },
+    {
+      "task": "t10",
+      "agent": "ads",
+      "baseline_tokens_est": 1820,
+      "retrieval_tokens_est": 257,
+      "baseline_quality": 1.0,
+      "retrieval_quality": 1.0,
+      "retrieved_doc_ids": [
+        "rule-ads-manual-targeting"
+      ]
+    }
+  ],
+  "shared_memory_demo": {
+    "written_by": "Ads Agent",
+    "decision": "Decision by Ads Agent (2026-12-23): clearance series for synthetic SKUs A, B, and C are capped at 8 credits/day total; any series spending 30-40 credits with no orders gets paused and its listing checked before any budget increase.",
+    "asked_by": "Campaign/Inventory Agent (fresh session)",
+    "question": "Campaign Agent, fresh session: the clearance products are enrolled in the January sale. What ad budget cap and pause rule did we agree?",
+    "recalled": true,
+    "hits": [
+      "Decision by Ads Agent (2026-12-23): clearance series for synthetic SKUs A, B, and C are capped at 8 credits/day total; any series spending 30-40 credits with no orders gets paused and its listing checked before any budget increase."
+    ],
+    "backend": "local-fallback (not Meko)"
+  },
+  "notes": [
+    "Token counts are chars/4 estimates of assembled prompt context.",
+    "Quality = share of expected rules present in context.",
+    "Fallback backend results are not Meko measurements."
+  ]
+}
